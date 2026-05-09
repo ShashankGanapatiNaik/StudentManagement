@@ -1,0 +1,128 @@
+<template>
+  <div class="premium-container slds-p-around_medium">
+    
+    <!-- HEADER -->
+    <div class="header-banner slds-m-bottom_large">
+      <h1 class="slds-text-heading_large bold-title"><lightning-icon icon-name="standard:education" size="medium" class="slds-m-right_small"></lightning-icon> Report Card Management</h1>
+      <p class="text-muted">Record grades and generate final student report cards.</p>
+    </div>
+
+    <!-- Alert Banner -->
+    <template if:true={message}>
+      <div class={messageClass} role="alert" style="border-radius: 8px; margin-bottom: 1rem;">
+        <p class="slds-text-body_regular">{message}</p>
+      </div>
+    </template>
+
+    <div class="slds-grid slds-wrap slds-gutters">
+      
+      <!-- LEFT COLUMN: ADD RESULT FORM -->
+      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3 slds-m-bottom_medium">
+        <div class="premium-card">
+          <div class="card-header slds-m-bottom_medium">
+            <h2 class="slds-text-heading_medium bold-title"><lightning-icon icon-name="utility:edit" size="small" class="slds-m-right_small"></lightning-icon> Add Result</h2>
+          </div>
+
+          <div class="slds-form-element slds-m-bottom_small">
+            <lightning-combobox label="Student" value={selectedStudent} placeholder="-- Select Student --" options={studentOptions} onchange={handleStudentChange} required></lightning-combobox>
+          </div>
+
+          <div class="slds-form-element slds-m-bottom_small">
+            <lightning-combobox label="Exam Type" value={examType} options={examTypeOptions} onchange={handleExamTypeChange} required></lightning-combobox>
+          </div>
+
+          <div class="slds-form-element slds-m-bottom_small">
+            <lightning-input label="Subject Name" value={subjectName} onchange={handleSubjectChange} required></lightning-input>
+          </div>
+
+          <div class="slds-grid slds-gutters slds-m-bottom_small">
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-input type="number" label="Total Marks" value={totalMarks} onchange={handleTotalMarksChange} min="1" required></lightning-input>
+            </div>
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-input type="number" label="Marks Obtained" value={marksObtained} onchange={handleMarksChange} min="0" required></lightning-input>
+            </div>
+          </div>
+
+          <!-- Grade preview -->
+          <template if:true={showGradePreview}>
+            <div class="grade-preview-box slds-m-vertical_small slds-p-around_small slds-text-align_center">
+              <span class="grade-label">Auto Grade: </span>
+              <span class={gradeClass} style="font-size: 1.2rem; font-weight: bold; margin: 0 0.5rem;">{previewGrade}</span>
+              <span class="pct-label slds-text-color_weak">({previewPct}%)</span>
+            </div>
+          </template>
+
+          <div class="slds-m-top_large position-relative slds-text-align_center">
+            <lightning-button label="Add Result" variant="brand" icon-name="utility:add" onclick={handleAddResult} disabled={isLoading} class="submit-btn full-width-btn"></lightning-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: REPORT CARD DASHBOARD -->
+      <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3">
+        <div class="premium-card">
+          <div class="card-header slds-m-bottom_medium slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+            <h2 class="slds-text-heading_medium bold-title"><lightning-icon icon-name="utility:list" size="small" class="slds-m-right_small"></lightning-icon> Report Card</h2>
+            
+            <template if:true={hasResults}>
+              <lightning-button label="Publish & Send Email" variant="success" icon-name="utility:email" onclick={handlePublishAll}></lightning-button>
+            </template>
+          </div>
+
+          <div class="filter-dropdown slds-m-bottom_medium slds-size_1-of-2">
+            <lightning-combobox label="View report card for" value={filterStudent} placeholder="-- Select Student --" options={studentOptions} onchange={handleFilterStudentChange}></lightning-combobox>
+          </div>
+
+          <!-- Summary Cards Row -->
+          <template if:true={hasResults}>
+            <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-m-bottom_small">
+                <div class="summary-card premium-item slds-text-align_center">
+                  <p class="summary-label text-muted slds-text-title_caps">Average %</p>
+                  <p class="summary-value bold-title">{averagePercentage}%</p>
+                </div>
+              </div>
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-m-bottom_small">
+                <div class="summary-card premium-item slds-text-align_center">
+                  <p class="summary-label text-muted slds-text-title_caps">Overall Grade</p>
+                  <p class={overallGradeClass} style="font-size: 1.5rem; font-weight: bold; margin-top: 0.5rem;">{overallGrade}</p>
+                </div>
+              </div>
+              <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-m-bottom_small">
+                <div class={resultCardClass} style="border-radius: 8px; padding: 1.25rem; text-align: center;">
+                  <p class="summary-label text-white slds-text-title_caps">Result</p>
+                  <p class="summary-value text-white bold-title" style="margin-top: 0.5rem;">{passFailResult}</p>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- Table Section -->
+          <div class="table-container">
+            <template if:true={isLoadingResults}>
+              <div class="slds-align_absolute-center slds-p-around_medium position-relative" style="min-height: 150px;">
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+              </div>
+            </template>
+
+            <template if:false={isLoadingResults}>
+              <div class="premium-table-wrapper slds-m-top_small">
+                <lightning-datatable key-field="Id" data={resultRecords} columns={resultColumns} hide-checkbox-column></lightning-datatable>
+              </div>
+
+              <template if:true={noResults}>
+                <div class="empty-state slds-align_absolute-center slds-p-around_large slds-m-top_medium">
+                  <lightning-icon icon-name="utility:search" size="medium" class="slds-m-bottom_small text-muted"></lightning-icon>
+                  <p class="text-muted">No results found. Select a student to view report card.</p>
+                </div>
+              </template>
+            </template>
+          </div>
+          
+        </div>
+      </div>
+
+    </div>
+  </div>
+</template>

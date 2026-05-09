@@ -1,0 +1,194 @@
+<!-- attendanceManager/attendanceManager.html -->
+<template>
+  <div class="premium-container slds-p-around_medium">
+
+    <!-- HEADER -->
+    <div class="header-banner slds-m-bottom_large">
+      <h1 class="slds-text-heading_large bold-title"><lightning-icon icon-name="standard:task" size="medium"
+          class="slds-m-right_small"></lightning-icon> Attendance Management System</h1>
+      <p class="text-muted">Track and analyze daily student attendance securely.</p>
+    </div>
+
+    <!-- Alert Banner -->
+    <template if:true={message}>
+      <div class={messageClass} role="alert" style="border-radius: 8px; margin-bottom: 1rem;">
+        <p class="slds-text-body_regular">{message}</p>
+      </div>
+    </template>
+
+    <div class="slds-grid slds-wrap slds-gutters">
+
+      <!-- LEFT COLUMN: MARK ATTENDANCE -->
+      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_medium">
+        <div class="premium-card">
+          <div class="card-header slds-m-bottom_medium">
+            <h2 class="slds-text-heading_medium bold-title"><lightning-icon icon-name="utility:check" size="small"
+                class="slds-m-right_small"></lightning-icon> Mark Attendance</h2>
+          </div>
+
+          <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_small">
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+              <lightning-combobox label="Select Course" value={selectedCourse} placeholder="-- Select Course --"
+                options={courseOptions} onchange={handleCourseChange} required></lightning-combobox>
+            </div>
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+              <lightning-input type="date" label="Attendance Date" value={attendanceDate} max={todayDate}
+                onchange={handleDateChange} required></lightning-input>
+            </div>
+          </div>
+
+          <!-- Student list -->
+          <template if:true={hasStudents}>
+            
+            <!-- Bulk Actions & Counters -->
+            <div class="bulk-actions-bar slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-top_medium slds-m-bottom_small">
+               <div>
+                  <lightning-button label="Mark All Present" variant="success" onclick={markAllPresent} class="slds-m-right_xx-small"></lightning-button>
+                  <lightning-button label="Mark All Absent" variant="destructive" onclick={markAllAbsent}></lightning-button>
+               </div>
+               <div class="stats-badges">
+                  <lightning-badge label={presentCount} class="badge-present slds-m-right_xx-small"></lightning-badge> <span class="stats-text text-muted">Present</span>
+                  <span class="slds-m-horizontal_small text-muted">|</span>
+                  <lightning-badge label={absentCount} class="badge-absent slds-m-right_xx-small"></lightning-badge> <span class="stats-text text-muted">Absent</span>
+               </div>
+            </div>
+
+            <!-- Roster Grid -->
+            <div class="student-list-container slds-p-around_small">
+              <div class="slds-grid slds-wrap slds-gutters">
+                <template for:each={students} for:item="student">
+                  <div key={student.Id} class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    
+                    <!-- Toggle Card -->
+                    <div class="roster-card" data-present={student.isPresent} data-id={student.Id} onclick={toggleAttendance}>
+                      <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                        <div class="student-info">
+                          <p class="student-name bold-title">{student.Name}</p>
+                          <p class="student-id text-muted">ID: {student.Student_ID__c}</p>
+                        </div>
+                        <div class="status-indicator">
+                          <template if:true={student.isPresent}>
+                            <lightning-icon icon-name="action:approval" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                            <span class="status-text present-text bold-title">Present</span>
+                          </template>
+                          <template if:false={student.isPresent}>
+                            <lightning-icon icon-name="action:close" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                            <span class="status-text absent-text bold-title">Absent</span>
+                          </template>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </template>
+              </div>
+            </div>
+
+            <div class="slds-m-top_medium slds-text-align_right position-relative">
+              <lightning-button label="Mark Attendance" variant="brand" icon-name="utility:check"
+                onclick={handleMarkAttendance} disabled={isLoading} class="submit-btn"></lightning-button>
+              <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Saving..." size="small"
+                  class="slds-m-left_small"></lightning-spinner>
+              </template>
+            </div>
+          </template>
+
+          <template if:false={hasStudents}>
+            <div class="empty-state slds-align_absolute-center slds-p-around_large slds-m-top_medium">
+              <lightning-icon icon-name="utility:search" size="medium"
+                class="slds-m-bottom_small text-muted"></lightning-icon>
+              <p class="text-muted">Select a course to load students.</p>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: DASHBOARD & TABLE -->
+      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+        <div class="premium-card slds-m-bottom_medium">
+          <div class="card-header slds-m-bottom_medium">
+            <h2 class="slds-text-heading_medium bold-title"><lightning-icon icon-name="utility:chart" size="small"
+                class="slds-m-right_small"></lightning-icon> Attendance Dashboard</h2>
+          </div>
+
+          <template if:true={hasSummaries}>
+            <div class="slds-grid slds-wrap slds-gutters">
+              <template for:each={courseSummaries} for:item="s">
+                <div key={s.studentId} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                  <div class="dash-card premium-item p-medium">
+                    <div class="slds-media slds-m-bottom_x-small">
+                      <div class="slds-media__body">
+                        <p class="slds-text-heading_small slds-truncate bold-title">{s.studentName}</p>
+                        <p class="slds-text-body_small slds-text-color_weak">{s.attendanceStatus}</p>
+                      </div>
+                      <div class="slds-media__figure slds-media__figure_reverse">
+                        <span class={s.badgeClass}>{s.percentage}%</span>
+                      </div>
+                    </div>
+                    <div class="progress-container slds-m-vertical_small">
+                      <div class="progress-bar custom-progress" style={s.progressStyle}></div>
+                    </div>
+                    <div class="slds-grid slds-m-top_x-small slds-text-align_center">
+                      <div class="slds-col">
+                        <p class="stat-number slds-text-color_success">{s.presentDays}</p>
+                        <p class="stat-label">Present</p>
+                      </div>
+                      <div class="slds-col">
+                        <p class="stat-number slds-text-color_error">{s.absentDays}</p>
+                        <p class="stat-label">Absent</p>
+                      </div>
+                      <div class="slds-col">
+                        <p class="stat-number">{s.totalDays}</p>
+                        <p class="stat-label">Total</p>
+                      </div>
+                    </div>
+                    <p class="slds-text-body_small slds-m-top_small trend-text">{s.trend}</p>
+                    <div class="slds-m-top_x-small slds-text-align_right">
+                      <lightning-button label="View Records" variant="base" size="small" data-id={s.studentId}
+                        onclick={handleViewRecords}></lightning-button>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+
+          <template if:false={hasSummaries}>
+            <div class="empty-state slds-align_absolute-center slds-p-around_large">
+              <p class="text-muted">Select a course to view dashboard summaries.</p>
+            </div>
+          </template>
+        </div>
+
+        <template if:true={showRecordsTable}>
+          <div class="premium-card">
+            <div class="card-header slds-m-bottom_medium">
+              <h2 class="slds-text-heading_medium bold-title"><lightning-icon icon-name="utility:list" size="small"
+                  class="slds-m-right_small"></lightning-icon> {recordsTableTitle}</h2>
+            </div>
+
+            <template if:true={isLoadingRecords}>
+              <div class="slds-align_absolute-center slds-p-around_medium position-relative" style="min-height: 100px;">
+                <lightning-spinner alternative-text="Loading records..." size="medium"></lightning-spinner>
+              </div>
+            </template>
+
+            <template if:false={isLoadingRecords}>
+              <div class="premium-table-wrapper">
+                <lightning-datatable key-field="Id" data={attendanceRecords} columns={tableColumns} hide-checkbox-column
+                  sorted-by={sortedBy} sorted-direction={sortedDir} onsort={handleSort}></lightning-datatable>
+              </div>
+              <template if:true={noRecords}>
+                <div class="empty-state slds-align_absolute-center slds-p-around_medium">
+                  <p class="text-muted">No attendance records found.</p>
+                </div>
+              </template>
+            </template>
+          </div>
+        </template>
+      </div>
+
+    </div>
+  </div>
+</template>

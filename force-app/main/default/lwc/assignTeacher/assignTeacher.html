@@ -1,0 +1,99 @@
+<template>
+    <div class="premium-container slds-p-around_medium">
+        <div class="premium-card">
+            
+            <div class="card-header slds-m-bottom_medium slds-text-align_center">
+                <div class="icon-wrapper slds-m-bottom_small">
+                    <lightning-icon icon-name="standard:education" size="large"></lightning-icon>
+                </div>
+                <h1 class="slds-text-heading_medium bold-title">Assign Teacher to Subject</h1>
+                <p class="text-muted">Fill out the form below to map a teacher to a course subject.</p>
+            </div>
+
+            <div class="form-body slds-p-horizontal_medium">
+
+                <!-- Message -->
+                <template if:true={message}>
+                    <div class={messageClass} role="alert">
+                        <lightning-icon icon-name={messageIcon} size="small"></lightning-icon>
+                        <p>{message}</p>
+                    </div>
+                </template>
+
+                <div class="slds-grid slds-wrap slds-gutters">
+
+                    <!-- Teacher -->
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <lightning-combobox
+                            label="Select Teacher"
+                            value={selectedTeacher}
+                            options={teacherOptions}
+                            onchange={handleTeacherChange}
+                            required>
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-input
+                            type="email"
+                            label="Email"
+                            value={email}
+                            onchange={handleEmailChange}>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-input
+                            type="number"
+                            label="Experience (Years)"
+                            value={experience}
+                            onchange={handleExperienceChange}>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Specialization -->
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <lightning-input
+                            label="Specialization"
+                            value={specialization}
+                            onchange={handleSpecializationChange}>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Subject -->
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-input
+                            label="Subject Name"
+                            value={subjectName}
+                            onchange={handleSubjectChange}
+                            required>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Course -->
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-combobox
+                            label="Select Course"
+                            value={selectedCourse}
+                            options={courseOptions}
+                            onchange={handleCourseChange}
+                            required>
+                        </lightning-combobox>
+                    </div>
+
+                </div>
+
+                <div class="slds-text-align_center">
+                    <lightning-button
+                        label="Assign Teacher"
+                        variant="brand"
+                        onclick={handleAssign}>
+                    </lightning-button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</template>

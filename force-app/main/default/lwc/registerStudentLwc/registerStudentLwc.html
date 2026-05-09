@@ -1,0 +1,92 @@
+<!-- registerStudent/registerStudent.html -->
+<template>
+    <div class="premium-container slds-p-around_medium">
+        <div class="premium-card">
+            
+            <div class="card-header slds-m-bottom_medium slds-text-align_center">
+                <div class="icon-wrapper slds-m-bottom_small">
+                    <lightning-icon icon-name="standard:contact" size="large"></lightning-icon>
+                </div>
+                <h1 class="slds-text-heading_medium bold-title">Register Student</h1>
+                <p class="text-muted">Enroll a new student into the system quickly and securely.</p>
+            </div>
+
+            <div class="form-body slds-p-horizontal_medium">
+                <!-- Success / Error Message Banner -->
+                <template if:true={message}>
+                    <div class={messageClass} role="alert">
+                        <span class="slds-assistive-text">Info</span>
+                        <span class="slds-icon_container">
+                            <lightning-icon icon-name={messageIcon} size="small" class="slds-m-right_small"></lightning-icon>
+                        </span>
+                        <p>{message}</p>
+                    </div>
+                </template>
+
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <!-- Student Name -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-input
+                            label="Student Name"
+                            value={studentName}
+                            onchange={handleNameChange}
+                            required>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-input
+                            type="tel"
+                            label="Phone Number"
+                            value={phone}
+                            onchange={handlePhoneChange}
+                            pattern="[0-9]*"
+                            message-when-pattern-mismatch="Please enter a valid phone number"
+                            required>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Student Email -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-input
+                            type="email"
+                            label="Email Address"
+                            value={email}
+                            onchange={handleEmailChange}
+                            required>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Course Dropdown -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_medium">
+                        <lightning-combobox
+                            label="Select Course"
+                            value={selectedCourse}
+                            placeholder="-- Select a Course --"
+                            options={courseOptions}
+                            onchange={handleCourseChange}
+                            required>
+                        </lightning-combobox>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="slds-text-align_center slds-m-top_large position-relative">
+                    <lightning-button
+                        label="Register Student"
+                        variant="brand"
+                        onclick={handleRegister}
+                        disabled={isLoading}
+                        class="submit-btn full-width-btn">
+                    </lightning-button>
+
+                    <template if:true={isLoading}>
+                        <lightning-spinner alternative-text="Loading" size="small" class="slds-m-left_small"></lightning-spinner>
+                    </template>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</template>

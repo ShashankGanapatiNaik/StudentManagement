@@ -1,0 +1,56 @@
+<template>
+    <div class="premium-container slds-p-around_medium">
+        <div class="header-banner slds-m-bottom_large slds-text-align_center">
+            <h1 class="slds-text-heading_large bold-title">Student Management System</h1>
+            <p class="slds-text-body_regular text-muted">A streamlined, premium administrative dashboard.</p>
+        </div>
+
+        <div class="menu-grid slds-grid slds-wrap slds-gutters">
+            
+            <!-- Student Dashboard -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-around_small">
+                <div class="menu-card premium-card slds-text-align_center" onclick={goToStudents}>
+                    <div class="icon-wrapper slds-m-bottom_medium">
+                        <lightning-icon icon-name="standard:education" size="large"></lightning-icon>
+                    </div>
+                    <h2 class="card-title slds-text-heading_small">Student Dashboard</h2>
+                    <p class="card-desc">View and manage enrolled students.</p>
+                </div>
+            </div>
+
+            <!-- Attendance -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-around_small">
+                <div class="menu-card premium-card slds-text-align_center" onclick={goToAttendance}>
+                    <div class="icon-wrapper slds-m-bottom_medium">
+                        <lightning-icon icon-name="standard:event" size="large"></lightning-icon>
+                    </div>
+                    <h2 class="card-title slds-text-heading_small">Attendance</h2>
+                    <p class="card-desc">Monitor student daily attendance records.</p>
+                </div>
+            </div>
+
+            <!-- Fee Payment -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-around_small">
+                <div class="menu-card premium-card slds-text-align_center" onclick={goToFee}>
+                    <div class="icon-wrapper slds-m-bottom_medium">
+                        <lightning-icon icon-name="standard:client" size="large"></lightning-icon>
+                    </div>
+                    <h2 class="card-title slds-text-heading_small">Fee Payment</h2>
+                    <p class="card-desc">Process and track fee collections.</p>
+                </div>
+            </div>
+
+            <!-- Mark Details -->
+            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-p-around_small">
+                <div class="menu-card premium-card slds-text-align_center" onclick={goToMarks}>
+                    <div class="icon-wrapper slds-m-bottom_medium">
+                        <lightning-icon icon-name="standard:performance" size="large"></lightning-icon>
+                    </div>
+                    <h2 class="card-title slds-text-heading_small">Mark Details</h2>
+                    <p class="card-desc">Check grading and score reports.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</template>

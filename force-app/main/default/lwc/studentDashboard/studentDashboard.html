@@ -1,0 +1,81 @@
+<template>
+  <div class="premium-container slds-p-around_medium">
+    <div class="premium-card">
+      
+      <!-- HEADER -->
+      <div class="card-header slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_large">
+        <div>
+          <h1 class="slds-text-heading_large bold-title"><lightning-icon icon-name="standard:education" size="medium" class="slds-m-right_small"></lightning-icon> Student Dashboard</h1>
+          <p class="text-muted">Overview of all enrolled students and their academic details.</p>
+        </div>
+        <div>
+          <lightning-badge label={totalCount} class="total-badge"></lightning-badge>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar slds-grid slds-gutters slds-m-bottom_medium slds-p-around_small">
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3 slds-large-size_1-of-3">
+          <lightning-combobox label="Filter by Course" variant="label-hidden" value={selectedCourse} placeholder="-- All Courses --" options={courseOptions} onchange={handleCourseFilter}></lightning-combobox>
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-large-size_1-of-3 slds-align-bottom">
+          <lightning-button label="Clear Filter" variant="neutral" onclick={clearFilter}></lightning-button>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <template if:true={hasError}>
+        <div class="slds-notify slds-notify_toast slds-theme_error slds-m-bottom_medium" style="border-radius: 8px;">
+          <p>{errorMessage}</p>
+        </div>
+      </template>
+
+      <!-- DATA TABLE AREA -->
+      <div class="table-container position-relative">
+        <template if:true={isLoading}>
+          <div class="slds-align_absolute-center slds-p-around_large" style="min-height: 200px;">
+            <lightning-spinner alternative-text="Loading Students..." size="medium"></lightning-spinner>
+          </div>
+        </template>
+
+        <template if:false={isLoading}>
+          <div class="premium-table-wrapper">
+            <lightning-datatable key-field="Id" data={filteredStudents} columns={columns} onrowaction={handleRowAction} draft-values={draftValues} onsave={handleSave} hide-checkbox-column={hideCheckbox} sorted-by={sortedBy} sorted-direction={sortedDirection} onsort={handleSort}></lightning-datatable>
+          </div>
+
+          <template if:true={noResults}>
+            <div class="empty-state slds-align_absolute-center slds-p-around_large slds-m-top_medium">
+              <lightning-icon icon-name="utility:search" size="medium" class="slds-m-bottom_small text-muted"></lightning-icon>
+              <p class="text-muted">No students found matching your criteria.</p>
+            </div>
+          </template>
+        </template>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <template if:true={showDeleteModal}>
+    <section role="dialog" class="slds-modal slds-fade-in-open">
+      <div class="slds-modal__container">
+        <header class="slds-modal__header" style="border-top-left-radius: 12px; border-top-right-radius: 12px;">
+          <h2 class="slds-modal__title slds-text-heading_medium bold-title">Confirm Delete</h2>
+        </header>
+        <div class="slds-modal__content slds-p-around_medium">
+          <div class="slds-text-align_center">
+            <lightning-icon icon-name="utility:warning" size="large" variant="error" class="slds-m-bottom_medium"></lightning-icon>
+            <p>Are you sure you want to delete <strong>{studentToDelete.Name}</strong>?</p>
+            <p class="slds-text-color_error slds-m-top_xx-small">This action cannot be undone.</p>
+          </div>
+        </div>
+        <footer class="slds-modal__footer" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+          <lightning-button label="Cancel" onclick={closeDeleteModal}></lightning-button>
+          <lightning-button label="Delete" variant="destructive" onclick={confirmDelete} class="slds-m-left_small"></lightning-button>
+        </footer>
+      </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+  </template>
+
+</template>
